@@ -62,7 +62,7 @@ def montar(S, qualif, raizes, deps):
             tipo, nome, doc, q, desde, rep, faixa = l[1].strip(), l[2].strip(), re.sub(r"\D", "", l[3]), l[4].strip(), data(l[5]), l[8].strip(), l[10].strip()
             cargo = qualif.get(q.zfill(2), "") or qualif.get(q, "")
             chave, dep, jovem = None, "", tipo == "2" and faixa in ("1", "2")
-            if tipo == "1" and len(doc) == 14:
+            if tipo == "1" and len(doc) in (8, 14):          # a Receita mostra só a raiz (8 números)
                 chave = "pj" + doc[:8]
             elif tipo == "2" and len(doc) == 6 and norm(nome) and not jovem:
                 chave = f"{norm(nome)}|{doc}"
@@ -74,7 +74,7 @@ def montar(S, qualif, raizes, deps):
                 onde[chave].add(rz)
             if dep:
                 pol[f"d{dep}"].append([rz, cargo, desde])
-            L.append(({"1": "pj", "2": "pf"}.get(tipo, "ex"), "" if jovem else mascarar_cpf_no_texto(nome), cargo, desde, doc[:8] if tipo == "1" else "", f"d{dep}" if dep else "",
+            L.append(({"1": "pj", "2": "pf"}.get(tipo, "ex"), "" if jovem else mascarar_cpf_no_texto(nome), cargo, desde, doc[:8] if chave and tipo == "1" else "", f"d{dep}" if dep else "",
                       "" if jovem or rep.startswith("*") else mascarar_cpf_no_texto(rep), chave))
         L.sort(key=lambda x: (x[5] == "", x[3] or "9", x[1]))
         ficha[rz] = L

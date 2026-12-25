@@ -30,9 +30,10 @@ def test_socio_em_comum_precisa_de_nome_e_cpf_iguais():
 
 
 def test_empresa_socia_liga_nos_dois_sentidos():
-    A = fazer(soc("11111111", "1", "EMPRESA B", "22222222000191"))
-    assert A["111.json"]["11111111"]["s"][0][4] == "22222222"
-    assert A["222.json"]["22222222"]["p"] == [["11111111", "Empresa A"]]
+    for doc in ("22222222", "22222222000191"):
+        A = fazer(soc("11111111", "1", "EMPRESA B", doc))
+        assert A["111.json"]["11111111"]["s"][0][4] == "22222222"
+        assert A["222.json"]["22222222"]["p"] == [["11111111", "Empresa A"]]
 
 
 def test_deputado_so_com_nome_completo_e_cpf():
