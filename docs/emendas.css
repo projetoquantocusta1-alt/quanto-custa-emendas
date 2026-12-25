@@ -1,0 +1,26 @@
+.em-filtros { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; background: #fff; border-bottom: 1px solid var(--line); padding: 8px 20px; }
+.em-filtros label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.em-filtros .dica { margin: 0; }
+.q-res { max-width: 620px; margin: -12px auto 20px; text-align: left; border: 1px solid var(--line); border-radius: 12px; background: #fff; max-height: 380px; overflow: auto; }
+.q-res button { display: flex; justify-content: space-between; gap: 12px; width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 10px 14px; min-height: 44px; font: inherit; font-size: 14px; text-align: left; cursor: pointer; color: var(--ink); }
+.q-res button:hover, .q-res button:focus-visible { background: #f1f6fb; }
+.q-res small { color: var(--muted); flex: none; } .q-res p { padding: 10px 14px; margin: 0; }
+.ficha-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.ficha-caixa { max-width: 1000px; } .ficha-caixa .fechar { position: static; }
+.ficha-cab img { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; background: var(--line); flex: none; }
+.ficha-cab h2 { overflow-wrap: anywhere; }
+.ficha-links { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; } .ficha-links a { text-decoration: none; }
+.abas-f { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 10px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.abas-f button { border: 1px solid var(--line-2); background: #fff; border-radius: 999px; padding: 7px 14px; min-height: 36px; font: 600 13px "IBM Plex Sans", sans-serif; cursor: pointer; color: var(--ink); }
+.abas-f button[aria-selected="true"] { background: var(--marinho); color: #fff; border-color: var(--marinho); }
+.item { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0; font-size: 14px; }
+.item > div:first-child { display: flex; justify-content: space-between; gap: 12px; } .item .v { font-weight: 700; white-space: nowrap; }
+.item p { margin: 4px 0; } .item small { color: var(--muted); } .item details { margin-top: 6px; } .item summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.item ul { margin: 6px 0 0; padding-left: 18px; } .item, .item p { overflow-wrap: anywhere; }
+.barra-l { margin: 9px 0; } .barra-l .t { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; } .barra-l .t b { white-space: nowrap; }
+.barra-l .b { height: 8px; border-radius: 4px; background: #e9eef4; overflow: hidden; margin-top: 4px; position: relative; } .barra-l .b i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+.etq { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px; margin: 2px 4px 0 0; background: #eaf1f8; color: #1d4f85; } .etq.div { background: #fbeaea; color: #a4282b; } .etq.inc { background: #e7f5ee; color: #17704f; }
+.canvas-box.baixo { height: 200px; }
+main .aviso-bancos, .ficha-caixa .aviso-bancos { margin-bottom: 14px; }
+@media (max-width: 760px) { .em-filtros { padding: 8px 12px; position: static; } .ficha-caixa { padding: 14px; } .ranking td, .ranking th { font-size: 13px; } .esc-cel { display: none; } }
+.ficha-links .etq { margin: 0; }

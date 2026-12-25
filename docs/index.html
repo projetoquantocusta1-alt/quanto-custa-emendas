@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emendas parlamentares: quem mandou, para onde e quem recebeu — Quanto Custa</title>
+<link rel="icon" href="marca/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://quantocustaum.com/quanto-custa-emendas/">
+<meta property="og:title" content="Emendas parlamentares: quem mandou, para onde e quem recebeu — Quanto Custa">
+<meta property="og:description" content="Emendas parlamentares de cada deputado e senador: quanto foi reservado e pago, para qual cidade, qual empresa ou entidade recebeu e o objeto das emendas Pix. Dados oficiais da CGU.">
+<meta property="og:image" content="https://quantocustaum.com/og.png">
+<meta property="og:url" content="https://quantocustaum.com/quanto-custa-emendas/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Emendas parlamentares de cada deputado e senador: quanto foi reservado e pago, para qual cidade, qual empresa ou entidade recebeu e o objeto das emendas Pix. Dados oficiais da CGU.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="tema.css?v=2">
+<link rel="stylesheet" href="base.css?v=1">
+<link rel="stylesheet" href="emendas.css?v=1">
+<link rel="stylesheet" href="marca/tokens.css?v=1">
+<link rel="stylesheet" href="marca/marca.css?v=1">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Dataset","name":"Quanto Custa — Emendas parlamentares","description":"Emendas parlamentares de cada deputado e senador: quanto foi reservado e pago, para qual cidade, qual empresa ou entidade recebeu e o objeto das emendas Pix. Dados oficiais da CGU.","url":"https://quantocustaum.com/quanto-custa-emendas/","isPartOf":{"@type":"Dataset","name":"Quanto Custa — gasto público no Brasil","url":"https://quantocustaum.com","sameAs":"https://doi.org/10.5281/zenodo.24486226"},"creator":[{"@type":"Person","name":"Matheus Bruno"},{"@type":"Person","name":"Fábio Linhares"}],"publisher":{"@type":"Organization","name":"Quanto Custa","url":"https://quantocustaum.com"},"license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"inLanguage":"pt-BR","keywords":["emendas parlamentares","emenda Pix","CGU","transparência"]}
+</script>
+</head>
+<body>
+<aside class="menu" id="menu" aria-label="Menu">
+  <a class="marca" href="https://quantocustaum.com/" title="Voltar ao início do Quanto Custa"><span class="marca-col"><img class="marca-logo" src="marca/logo-horizontal-negativo.svg" alt="Quanto Custa?" width="164" height="30"><small class="marca-sub">Emendas parlamentares</small></span></a>
+  <nav>
+    <a class="hub-link" href="https://quantocustaum.com/" title="Voltar ao início do Quanto Custa">← Todas as esferas</a>
+    <button data-pag="inicio">Início</button>
+    <button data-pag="politicos">Políticos</button>
+    <button data-pag="recebeu">Quem recebeu</button>
+    <button data-pag="cidades">Cidades</button>
+    <button data-pag="estados">Estados</button>
+    <button data-pag="areas">Áreas</button>
+    <button data-pag="pix">Emendas Pix</button>
+    <button data-pag="metodo">Metodologia</button>
+  </nav>
+  <p class="menu-rodape" id="atualizado"></p>
+</aside>
+<div class="veu" id="veu" hidden></div>
+
+<div class="conteudo">
+  <header class="topo-movel">
+    <button class="hamburguer" id="abrir-menu" aria-label="Abrir menu" aria-controls="menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <span class="topo-marca"><img class="marca-logo" src="marca/logo-horizontal-negativo.svg" alt="Quanto Custa?" width="131" height="24"><small>Emendas parlamentares</small></span>
+    <a class="hub-link topo" href="https://quantocustaum.com/">← Início</a>
+  </header>
+  <div class="em-filtros" id="filtros">
+    <label>Ano da emenda <select id="f-ano" class="mini"></select></label>
+    <label class="chave mini-chave"><input id="f-ipca" type="checkbox" checked><span>Corrigir pela inflação</span></label>
+    <span class="dica" id="f-nota"></span>
+  </div>
+  <p class="aviso" id="aviso" hidden></p>
+
+  <main>
+    <section class="pagina" data-pag="inicio">
+      <div class="destaque">
+        <div class="visitas-linha" data-visitas hidden><span class="visitas"><span class="vis-ponto" aria-hidden="true"></span><b>—</b> visitas ao Quanto Custa</span></div>
+        <p class="selo">Transparência independente · dados oficiais da CGU</p>
+        <h1>Quanto custam as emendas parlamentares?</h1>
+        <p class="hero-sub">Emenda é a parte do dinheiro público que deputados e senadores escolhem onde gastar. Veja quem mandou, para qual cidade e quem recebeu.</p>
+        <form class="busca-grande" id="busca" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" autocomplete="off" aria-label="Buscar político, cidade, empresa ou CNPJ" placeholder="Político, cidade, empresa ou CNPJ"><button>Buscar</button></form>
+        <div id="q-res" class="q-res" hidden></div>
+        <p class="destaque-rot" id="i-rot"></p>
+        <div class="destaque-valor" id="i-total">—</div>
+        <p class="extenso" id="i-ext"></p>
+        <p class="destaque-nota" id="i-nota"></p>
+      </div>
+      <div class="kpis" id="i-kpis"></div>
+      <div class="grade">
+        <article class="visual span-7"><header><h2>Reservado e pago em cada ano</h2><span class="dica">toque numa barra para ver o ano</span></header><div class="canvas-box alto"><canvas id="g-anos"></canvas></div></article>
+        <article class="visual span-5"><header><h2>Que tipo de emenda</h2><span class="dica">valor reservado</span></header><div id="i-tipos"></div></article>
+        <article class="visual span-6"><header><h2>Deputados e senadores com mais emendas</h2><span class="dica">toque no nome para abrir o perfil</span></header><p class="dica">Todo senador tem o mesmo limite por ano, e todo deputado também. Por isso os valores são tão parecidos.</p><ol class="top-lista" id="i-pol"></ol><button class="btn-sec mais" data-ir="politicos" type="button">Ver todos</button></article>
+        <article class="visual span-6"><header><h2>Empresas e entidades que mais receberam</h2><span class="dica">sem prefeituras, estados e bancos</span></header><ol class="top-lista" id="i-rec"></ol><button class="btn-sec mais" data-ir="recebeu" type="button">Ver todos</button></article>
+      </div>
+    </section>
+
+    <section class="pagina" data-pag="politicos">
+      <div class="kpis" id="p-kpis"></div>
+      <article class="visual"><header><h2>Quem mandou emenda</h2>
+        <span class="filtros-tabela"><input id="p-q" class="mini-busca" type="search" placeholder="Nome do político"><select id="p-casa" class="mini"><option value="ds">Deputados e senadores</option><option value="dep">Só deputados</option><option value="sen">Só senadores</option><option value="ban">Bancadas dos estados</option><option value="com">Comissões</option><option value="rel">Relator (orçamento secreto)</option><option value="">Todos os autores</option></select><select id="p-uf" class="mini"><option value="">Todos os estados</option></select><select id="p-part" class="mini"><option value="">Todos os partidos</option></select></span>
+        <span class="dica">toque no nome para ver cidades, empresas e cada emenda · no título da coluna para ordenar</span></header>
+        <div class="tabela-rolagem"><table class="ranking" id="p-tab"></table></div><button class="btn-sec mais" id="p-mais" type="button" hidden>Mostrar mais</button></article>
+    </section>
+
+    <section class="pagina" data-pag="recebeu">
+      <div class="aviso-bancos" id="r-aviso"></div>
+      <div class="kpis" id="r-kpis"></div>
+      <article class="visual"><header><h2>Quem recebeu o dinheiro</h2>
+        <span class="filtros-tabela"><input id="r-q" class="mini-busca" type="search" placeholder="Nome ou CNPJ"><select id="r-g" class="mini"></select><select id="r-uf" class="mini"><option value="">Todos os estados</option></select><label class="chave mini-chave"><input id="r-div" type="checkbox"><span>Só quem deve à União</span></label></span>
+        <span class="dica">toque no nome para abrir o perfil do CNPJ</span></header>
+        <div class="tabela-rolagem"><table class="ranking" id="r-tab"></table></div><button class="btn-sec mais" id="r-mais" type="button" hidden>Mostrar mais</button><p class="dica" id="r-nota"></p></article>
+    </section>
+
+    <section class="pagina" data-pag="cidades">
+      <div class="aviso-bancos" id="c-aviso"></div>
+      <article class="visual"><header><h2>Quanto cada prefeitura recebeu de emendas</h2>
+        <span class="filtros-tabela"><input id="c-q" class="mini-busca" type="search" placeholder="Nome da cidade"><select id="c-uf" class="mini"><option value="">Todos os estados</option></select><select id="c-pop" class="mini"><option value="0">Cidades de qualquer tamanho</option><option value="1">Até 10 mil habitantes</option><option value="2">10 mil a 50 mil</option><option value="3">50 mil a 200 mil</option><option value="4">Mais de 200 mil</option></select></span>
+        <span class="dica">toque na cidade para ver quais políticos mandaram</span></header>
+        <div class="tabela-rolagem"><table class="ranking" id="c-tab"></table></div><button class="btn-sec mais" id="c-mais" type="button" hidden>Mostrar mais</button></article>
+    </section>
+
+    <section class="pagina" data-pag="estados">
+      <div class="aviso-bancos" id="u-aviso"></div>
+      <div class="grade"><article class="visual span-6"><header><h2>Recebido por habitante</h2><span class="dica">toque no estado para ver as cidades dele</span></header><div class="mapa-br" id="uf-mapa"></div></article>
+        <article class="visual span-6"><header><h2>Estados</h2><span class="dica">pelo endereço de quem recebeu</span></header><div class="tabela-rolagem"><table class="ranking" id="u-tab"></table></div></article></div>
+    </section>
+
+    <section class="pagina" data-pag="areas">
+      <article class="visual"><header><h2>Em que área o dinheiro foi gasto</h2><span class="dica">reservado e pago</span></header><div id="a-lista"></div></article>
+      <article class="visual"><header><h2>As maiores áreas, ano a ano</h2></header><div class="canvas-box alto"><canvas id="g-areas"></canvas></div></article>
+    </section>
+
+    <section class="pagina" data-pag="pix">
+      <div class="aviso-bancos"><b>O que é:</b> a "emenda Pix" (transferência especial) cai direto na conta da prefeitura ou do estado, sem convênio. O Supremo passou a exigir um <b>plano de trabalho</b>, que diz em que o dinheiro será usado. Aqui você vê o valor e a situação desses planos; o objeto de cada um está no perfil da cidade e do político.</div>
+      <div class="kpis" id="x-kpis"></div>
+      <div class="grade"><article class="visual span-6"><header><h2>Emendas Pix em cada ano</h2></header><div class="canvas-box alto"><canvas id="g-pix"></canvas></div></article>
+        <article class="visual span-6"><header><h2>Situação dos planos de trabalho</h2><span class="dica">todos os anos · valores da época</span></header><div id="x-sit"></div></article></div>
+      <article class="visual"><header><h2>Quem mais mandou emenda Pix</h2></header><ol class="top-lista" id="x-top"></ol></article>
+    </section>
+
+    <section class="pagina texto" data-pag="metodo"><article class="visual">
+      <h2>De onde vêm os dados</h2>
+      <p>Do arquivo de emendas parlamentares da <b>Controladoria-Geral da União (CGU)</b>, o mesmo do <a href="https://portaldatransparencia.gov.br/emendas" target="_blank" rel="noopener">Portal da Transparência</a>. Um robô baixa e refaz as contas toda semana.</p>
+      <h2>Como contamos</h2>
+      <ul>
+        <li><b>Ano da emenda</b>: tudo é contado pelo ano do orçamento em que a emenda foi feita. Uma emenda de 2023 paga em 2025 aparece em 2023.</li>
+        <li><b>Reservado</b> (empenhado) é o que o governo separou para pagar. <b>Pago</b> é o que saiu de fato, somando o que ficou para os anos seguintes.</li>
+        <li><b>Valores de hoje</b>: corrigidos pela inflação (IPCA) a partir do ano da emenda. Desligue a chave "Corrigir pela inflação" para ver o valor da época, igual ao do Portal.</li>
+        <li><b>Político</b>: ligamos pelo nome do autor e pelo período do mandato. Quem foi deputado e depois senador aparece nas duas Casas, cada uma com as suas emendas.</li>
+        <li><b>CNPJ</b>: matriz e filiais somam juntas (8 primeiros números).</li>
+        <li><b>Cidade</b>: conta o que foi para a prefeitura, os fundos (como o de Saúde) e outros órgãos municipais. Empresas e entidades com sede na cidade aparecem separadas: receber lá não quer dizer que o serviço foi feito lá.</li>
+      </ul>
+      <h2 id="m-banco">Por que os bancos não aparecem como recebedores</h2>
+      <p>No arquivo da CGU, o <b>Banco do Brasil</b> aparece como o maior recebedor de emendas. Ele é <b>apenas intermediário</b>: o dinheiro passa pelo banco e segue para prefeituras, estados e entidades. Quase tudo é da Saúde, e isso acontece nas emendas até 2024. <span id="m-banco-n"></span></p>
+      <p>Quando a própria emenda diz a cidade de destino, ligamos esse dinheiro a ela. Quando não diz, o destino final <b>não está no arquivo</b>. Por isso, até 2024, o total de cada cidade e de cada estado é <b>menor do que o real</b>. De 2025 em diante, a CGU passou a mostrar quem recebeu. O mesmo cuidado vale para a Caixa Econômica Federal.</p>
+      <h2>Ligações com outros dados</h2>
+      <ul>
+        <li><b>Dívida com a União</b>: Procuradoria-Geral da Fazenda Nacional, pelo CNPJ. Parte da dívida pode estar parcelada, com garantia ou suspensa.</li>
+        <li><b>Incentivos fiscais</b>: renúncias declaradas à Receita Federal desde 2015.</li>
+        <li><b>Notas de políticos e prefeituras</b>: gastos da cota de deputados e senadores, de deputados estaduais e de prefeituras do Ceará. Essas listas trazem os maiores valores: se nada aparece no perfil, não quer dizer que não exista.</li>
+      </ul>
+      <p><b>Receber emenda, dever à União ou ter incentivo não é irregular por si só.</b> O site mostra os fatos e as fontes, sem acusar ninguém.</p>
+      <h2>Limites</h2>
+      <ul>
+        <li>Começamos em <b>2018</b>: antes disso, muitos registros vêm sem autor ou sem código da emenda.</li>
+        <li id="m-semautor"></li><li id="m-semcod"></li>
+        <li>Emendas de <b>bancada</b>, de <b>comissão</b> e de <b>relator</b> não trazem o político que pediu. As de relator ficaram conhecidas como "orçamento secreto".</li>
+        <li>Quando a prefeitura recebe e depois contrata uma empresa, essa empresa não aparece no arquivo da CGU.</li>
+        <li><b>Pessoas físicas</b> entram só na soma, sem nome.</li>
+        <li>Nos perfis com muitos registros, as listas mostram os maiores e avisam quantos ficaram de fora.</li>
+      </ul>
+      <p class="sub" id="m-info"></p>
+    </article></section>
+  </main>
+  <p class="rodape">Quanto Custa · projeto independente, sem vínculo com a CGU ou o Congresso · dados públicos · <a href="https://quantocustaum.com/sobre/">Sobre</a> · <a href="#" data-boas-vindas>Boas-vindas</a> · <a href="https://quantocustaum.com/privacidade/">Privacidade</a> · <a href="https://github.com/projetoquantocusta1-alt/projetoquantocusta1-alt.github.io/issues">Pedir correção</a> · <a href="https://github.com/projetoquantocusta1-alt/quanto-custa-emendas">Código aberto</a></p>
+</div>
+
+<div class="veu-ficha" id="ficha" hidden role="dialog" aria-modal="true" aria-label="Perfil">
+  <div class="ficha-caixa"><div class="ficha-nav"><button class="btn-sec" id="ficha-voltar" type="button">← Voltar</button><button class="fechar" id="ficha-fechar" type="button" aria-label="Fechar">×</button></div><div id="ficha-corpo"></div></div>
+</div>
+
+<script src="vendor/chart.umd.js"></script>
+<script src="vendor/mapa-brasil.js"></script>
+<script src="boasvindas.js?v=1" data-site="em"></script>
+<script src="app.js?v=1"></script>
+<script src="doacao.js?v=2" defer></script>
+<script data-goatcounter="https://quantocustaum.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>/* número de visitas: selo no topo; some se o GoatCounter não responder */
+(function () {
+  fetch("https://quantocustaum.goatcounter.com/counter/TOTAL.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    var n = d && parseInt(String(d.count || "").replace(/\D/g, ""), 10);
+    if (!n) return;
+    var fmt = function (x) { return x.toLocaleString("pt-BR"); };
+    var alvo = document.querySelector("[data-visitas]");
+    if (!alvo) return;
+    var b = alvo.querySelector("b"); alvo.hidden = false;
+    alvo.querySelector(".visitas").lastChild.textContent = n === 1 ? " visita ao Quanto Custa" : " visitas ao Quanto Custa";
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { b.textContent = fmt(n); return; }
+    var t0 = null, dur = 1200;
+    (function passo(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / dur); b.textContent = fmt(Math.round(n * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(passo); })(performance.now());
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
