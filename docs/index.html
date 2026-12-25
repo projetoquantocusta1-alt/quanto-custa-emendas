@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="style.css?v=1">
 <link rel="stylesheet" href="tema.css?v=2">
 <link rel="stylesheet" href="base.css?v=1">
-<link rel="stylesheet" href="emendas.css?v=1">
+<link rel="stylesheet" href="emendas.css?v=2">
 <link rel="stylesheet" href="marca/tokens.css?v=1">
 <link rel="stylesheet" href="marca/marca.css?v=1">
 <script type="application/ld+json">
@@ -36,7 +36,7 @@
     <button data-pag="politicos">Políticos</button>
     <button data-pag="recebeu">Quem recebeu</button>
     <button data-pag="cidades">Cidades</button>
-    <button data-pag="estados">Estados</button>
+    <button data-pag="estados">Mapa e estados</button>
     <button data-pag="areas">Áreas</button>
     <button data-pag="pix">Emendas Pix</button>
     <button data-pag="metodo">Metodologia</button>
@@ -73,6 +73,9 @@
         <p class="destaque-nota" id="i-nota"></p>
       </div>
       <div class="kpis" id="i-kpis"></div>
+      <div data-lugar-mapa="inicio"><article class="visual" id="bloco-mapa"><header><h2>Onde o dinheiro das emendas chegou</h2><span class="dica">mais escuro = recebeu mais</span></header>
+        <div class="mp-bot"><span role="group" aria-label="O que mostrar"><button type="button" data-mapa="uf">Estados</button><button type="button" data-mapa="cid">Cidades</button></span><span role="group" aria-label="Como medir"><button type="button" data-med="v">Valor total</button><button type="button" data-med="hab">Por habitante</button></span></div>
+        <div class="mp-grade"><div><div class="mapa-br" id="mp-svg"></div><p class="mp-dica" id="mp-dica" aria-live="polite"></p><p class="mp-leg" id="mp-leg"></p></div><div id="mp-painel"></div></div><p class="dica" id="mp-nota"></p></article></div>
       <div class="grade">
         <article class="visual span-7"><header><h2>Reservado e pago em cada ano</h2><span class="dica">toque numa barra para ver o ano</span></header><div class="canvas-box alto"><canvas id="g-anos"></canvas></div></article>
         <article class="visual span-5"><header><h2>Que tipo de emenda</h2><span class="dica">valor reservado</span></header><div id="i-tipos"></div></article>
@@ -108,8 +111,8 @@
 
     <section class="pagina" data-pag="estados">
       <div class="aviso-bancos" id="u-aviso"></div>
-      <div class="grade"><article class="visual span-6"><header><h2>Recebido por habitante</h2><span class="dica">toque no estado para ver as cidades dele</span></header><div class="mapa-br" id="uf-mapa"></div></article>
-        <article class="visual span-6"><header><h2>Estados</h2><span class="dica">pelo endereço de quem recebeu</span></header><div class="tabela-rolagem"><table class="ranking" id="u-tab"></table></div></article></div>
+      <div data-lugar-mapa="estados"></div>
+        <article class="visual"><header><h2>Estados</h2><span class="dica">pelo endereço de quem recebeu</span></header><div class="tabela-rolagem"><table class="ranking" id="u-tab"></table></div></article>
     </section>
 
     <section class="pagina" data-pag="areas">
@@ -143,6 +146,8 @@
       <h2>Ligações com outros dados</h2>
       <ul>
         <li><b>Dívida com a União</b>: Procuradoria-Geral da Fazenda Nacional, pelo CNPJ. Parte da dívida pode estar parcelada, com garantia ou suspensa.</li>
+        <li id="m-socios"><b>Sócios e dirigentes</b>: cadastro aberto do CNPJ, da Receita Federal, lido uma vez por mês. Mostra o quadro <b>atual</b>, não o da época da emenda. Consideramos a mesma pessoa só quando o nome e a parte do CPF que a Receita mostra são iguais; o CPF não aparece no site. Deputados são conferidos assim; senadores não, porque o CPF deles não é público. Sócios com até 20 anos aparecem sem nome.</li>
+        <li><b>Mapa</b>: cada tom reúne a mesma quantidade de lugares, e a legenda mostra os valores. O mapa das cidades conta o que foi para prefeituras; o dos estados conta tudo o que foi pago a quem tem endereço lá.</li>
         <li><b>Incentivos fiscais</b>: renúncias declaradas à Receita Federal desde 2015.</li>
         <li><b>Notas de políticos e prefeituras</b>: gastos da cota de deputados e senadores, de deputados estaduais e de prefeituras do Ceará. Essas listas trazem os maiores valores: se nada aparece no perfil, não quer dizer que não exista.</li>
       </ul>
@@ -169,7 +174,7 @@
 <script src="vendor/chart.umd.js"></script>
 <script src="vendor/mapa-brasil.js"></script>
 <script src="boasvindas.js?v=1" data-site="em"></script>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 <script src="doacao.js?v=2" defer></script>
 <script data-goatcounter="https://quantocustaum.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>/* número de visitas: selo no topo; some se o GoatCounter não responder */

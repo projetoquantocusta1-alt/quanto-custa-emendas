@@ -80,6 +80,7 @@ let animando = 0;
 function contar(el, v) { const id = ++animando, t0 = performance.now(); if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = brl(v); return; }
   (function p(t) { if (id !== animando) return; const k = Math.max(0, Math.min(1, (t - t0) / 900)); el.textContent = brl(v * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(p); })(t0); }
 async function rInicio() {
+  poeMapa("inicio"); rMapa().catch(erroMapa);
   const emp = RA((o) => o.emp), pago = RA((o) => o.pago), G = (g) => RA((o) => o.grupo[g] || 0), ult = E.r.anos.at(-1);
   $("#i-rot").textContent = `Reservado para emendas ${rotAno()}`; contar($("#i-total"), emp); $("#i-ext").textContent = extenso(emp);
   $("#i-nota").textContent = `Desse valor, ${curto(pago)} (${pct((100 * pago) / emp)}) já foram pagos. ${ipca() ? "Valores de hoje, corrigidos pela inflação." : "Valores da época, sem correção."}${!E.ano || +E.ano === ult ? ` O ano de ${ult} ainda pode mudar.` : ""}`;
@@ -126,13 +127,44 @@ async function rCidades() {
   tabela("c", [["nome", "Cidade"], ["v", "Recebeu", 1], ["hab", "Por habitante", 1], ["naut", "Autores", 1, "esc-cel"], ["pop", "Habitantes", 1, "esc-cel"]], L, (c) => `<tr><td class="quebra">${lkC(c.ibge, c.nome)}<span class="sub seg">${UF_NOME[c.uf]}</span></td><td class="num"><b>${c.v ? curto(c.v) : "—"}</b></td><td class="num">${brl(c.hab)}</td><td class="num esc-cel">${nf(c.naut)}</td><td class="num esc-cel">${nf(c.pop)}</td></tr>`);
 }
 const UF_ROT = { AC: [58, 228], AL: [626, 240, 583, 233], AP: [336, 62], AM: [150, 150], BA: [500, 290], CE: [538, 160], DF: [446, 318, 409, 330], ES: [556, 404, 520, 392], GO: [370, 352], MA: [446, 168], MT: [282, 282], MS: [302, 412], MG: [452, 374], PA: [330, 140], PB: [626, 192, 590, 193], PR: [352, 478], PE: [626, 216, 572, 213], PI: [482, 196], RJ: [520, 452, 492, 433], RN: [626, 168, 585, 174], RS: [314, 584], RO: [168, 254], RR: [188, 56], SC: [364, 530], SP: [400, 446], SE: [626, 264, 573, 247], TO: [402, 228] };
-function rEstados() {
-  $("#u-aviso").innerHTML = avisoBanco("o total dos estados"); $("#u-aviso").hidden = !cobreBanco();
-  const L = UFS.map((u) => { const v = RA((o) => o.uf[u] || 0); return { u, nome: UF_NOME[u], v, hab: v / E.r.pop_uf[u] }; });
-  tabela("u", [["nome", "Estado"], ["v", "Recebeu", 1], ["hab", cel() ? "Por hab." : "Por habitante", 1]], L, (x) => `<tr><td><button class="link-dep" data-uf="${x.u}">${x.nome}</button></td><td class="num"><b>${curto(x.v)}</b></td><td class="num">${brl(x.hab)}</td></tr>`);
-  const M = window.MAPA_BR; if (!M) return; const h = Object.fromEntries(L.map((x) => [x.u, x])), vs = L.map((x) => x.hab), mn = Math.min(...vs), mx = Math.max(...vs), T = (u) => Math.sqrt((h[u].hab - mn) / (mx - mn || 1));
-  $("#uf-mapa").innerHTML = `<svg viewBox="${M.viewBox}" role="img" aria-label="Mapa do valor recebido por habitante">${UFS.map((u) => { const t = T(u), c = [222 - 150 * t, 235 - 110 * t, 247 - 60 * t].map(Math.round); return `<path d="${M.ufs[u][1]}" data-uf="${u}" style="fill:rgb(${c})"><title>${UF_NOME[u]} · ${brl(h[u].hab)} por habitante · ${curto(h[u].v)}</title></path>`; }).join("")}${UFS.map((u) => { const p = UF_ROT[u]; return p.length > 2 ? `<line x1="${p[0] - 6}" y1="${p[1] - 4}" x2="${p[2]}" y2="${p[3]}" class="uf-linha"/>` : ""; }).join("")}${UFS.map((u) => { const p = UF_ROT[u]; return `<text x="${p[0]}" y="${p[1]}" data-uf="${u}" class="uf-rot${p.length > 2 ? " fora" : ""}">${u}</text>`; }).join("")}</svg><p class="mapa-br-leg">Mais escuro = mais dinheiro por habitante. Estados pequenos tendem a ter valor alto, porque todo estado tem 3 senadores e pelo menos 8 deputados.</p>`;
+// ---------------------------------------------------------------- mapa: estados ou cidades, do mais claro (menos) ao mais escuro (mais)
+const TONS = ["#dbe8f5", "#b3cde6", "#82abd3", "#5185bb", "#2a609c", "#123d6d"];
+const MP = { modo: "uf", uf: "", med: "v", n: 0 };
+const valUF = () => UFS.map((u) => { const v = RA((o) => o.uf[u] || 0); return { id: u, uf: u, nome: UF_NOME[u], v, hab: v / E.r.pop_uf[u] }; });
+function faixas(vs) {   // 6 grupos com a mesma quantidade de lugares; a legenda mostra os valores de cada tom
+  const s = vs.filter((v) => v > 0).sort((a, b) => a - b), c = [1, 2, 3, 4, 5].map((k) => s[Math.min(s.length - 1, Math.floor((k * s.length) / 6))]);
+  return { c, mn: s[0], mx: s.at(-1), tom: (v) => (v > 0 ? c.filter((x) => v >= x).length : -1) };
 }
+async function rMapa() {
+  const n = ++MP.n, cidade = MP.modo === "cid", [C, G] = await Promise.all([cidades(), cidade ? (E.cache["mapa" + MP.uf] ??= fetch(`mapa/${(MP.uf || "br").toLowerCase()}.json`).then((x) => { if (!x.ok) throw new Error("mapa"); return x.json(); }).catch((e) => { delete E.cache["mapa" + MP.uf]; throw e; })) : null]);
+  if (n !== MP.n) return;
+  const L = cidade ? C.filter((c) => !MP.uf || c.uf === MP.uf).map((c) => { const v = vCid(c); return { id: c.ibge, uf: c.uf, nome: c.nome, v, hab: c.pop ? v / c.pop : 0 }; }) : valUF();
+  const m = MP.med, f = faixas(L.map((x) => x[m])), fmt = m === "hab" ? brl : curto, por = new Map(L.map((x) => [x.id, x])), cor = (x) => (x && x[m] > 0 ? TONS[f.tom(x[m])] : "#eceff3");
+  const dica = (x) => (x ? `${x.nome}${cidade ? "-" + x.uf : ""}: ${x.v > 0 ? `${curto(x.v)} · ${brl(x.hab)} por habitante` : "nada registrado"}` : "");
+  $$("[data-mapa]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mapa === (cidade ? "cid" : "uf"))); $$("[data-med]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.med === m));
+  const B = window.MAPA_BR;
+  $("#mp-svg").innerHTML = cidade
+    ? `<svg viewBox="${G.viewBox}" class="cid" role="img" aria-label="Mapa das cidades por valor recebido">${Object.entries(G.c).map(([i, d]) => `<path d="${d}" data-cid="${i}" style="fill:${cor(por.get(i))}"/>`).join("")}${MP.uf ? "" : Object.values(G.e).map((d) => `<path d="${d}" class="div"/>`).join("")}</svg>`
+    : `<svg viewBox="${B.viewBox}" role="img" aria-label="Mapa dos estados por valor recebido">${UFS.map((u) => `<path d="${B.ufs[u][1]}" data-est="${u}" tabindex="0" role="button" aria-label="${esc(dica(por.get(u)))}" style="fill:${cor(por.get(u))}"/>`).join("")}${UFS.map((u) => { const p = UF_ROT[u]; return p.length > 2 ? `<line x1="${p[0] - 6}" y1="${p[1] - 4}" x2="${p[2]}" y2="${p[3]}" class="uf-linha"/>` : ""; }).join("")}${UFS.map((u) => { const p = UF_ROT[u], esc_ = p.length === 2 && f.tom(por.get(u)[m]) > 2; return `<text x="${p[0]}" y="${p[1]}" data-est="${u}" class="uf-rot${p.length > 2 ? " fora" : ""}${esc_ ? " claro" : ""}">${u}</text>`; }).join("")}</svg>`;
+  const lim = [f.mn, ...f.c, f.mx], zero = L.some((x) => !(x[m] > 0));
+  $("#mp-leg").innerHTML = MP.uf === "DF" && cidade ? "" : `${zero ? '<span><i style="background:#eceff3"></i>nada registrado</span>' : ""}${TONS.map((c, k) => `<span><i style="background:${c}"></i>${fmt(lim[k])} a ${fmt(lim[k + 1])}</span>`).join("")}`;
+  const padrao = cidade ? matchMedia("(hover: hover)").matches ? "Passe o mouse para ver o valor. Clique na cidade para abrir o perfil." : "Toque na cidade para ver o valor e quem mandou." : "Toque num estado para ver as cidades dele."; $("#mp-dica").textContent = padrao;
+  const ver = (e) => { const x = e.target.closest?.("[data-cid],[data-est]"); $("#mp-dica").textContent = x ? dica(por.get(x.dataset.cid || x.dataset.est)) || padrao : padrao; };
+  $("#mp-svg").onpointermove = ver; $("#mp-svg").onpointerleave = () => ($("#mp-dica").textContent = padrao);
+  const top = [...L].sort((a, b) => b[m] - a[m]).slice(0, 10), est = MP.uf ? valUF().find((x) => x.id === MP.uf) : null, tot = soma(L.map((x) => x.v));
+  $("#mp-painel").innerHTML = `<div class="uf-cab"><small>Emendas ${rotAno()} · ${ipca() ? "valores de hoje" : "valores da época"}</small><h3>${MP.uf ? UF_NOME[MP.uf] : cidade ? "Todas as cidades" : "Brasil"}</h3></div>
+    ${est ? `<p>Quem fica no estado recebeu <b>${curto(est.v)}</b> (${brl(est.hab)} por habitante). Desse valor, <b>${curto(tot)}</b> foram para prefeituras.</p>` : cidade ? `<p>As prefeituras receberam <b>${curto(tot)}</b>.</p>` : `<p>Conta tudo o que foi pago a quem tem endereço no estado: governo estadual, prefeituras, entidades e empresas.</p>`}
+    <h4>${cidade ? "Cidades" : "Estados"} que mais receberam${m === "hab" ? " por habitante" : ""}</h4><ol class="top-lista">${top.filter((x) => x[m] > 0).map((x) => `<li><span>${cidade ? lkC(x.id, x.nome) : `<button class="link-dep" type="button" data-est="${x.id}">${x.nome}</button>`}<span class="s">${cidade && !MP.uf ? x.uf + " · " : ""}${m === "hab" ? curto(x.v) + " no total" : brl(x.hab) + " por habitante"}</span></span><span class="v">${fmt(x[m])}</span></li>`).join("")}</ol>
+    <div class="uf-links">${MP.uf ? `<button class="btn-sec" type="button" data-mapa="uf">← Voltar ao Brasil</button><button class="btn-sec" type="button" data-uf="${MP.uf}">Lista completa das cidades →</button>` : ""}</div>`;
+  $("#mp-nota").innerHTML = `${cobreBanco() ? "Até 2024, boa parte da Saúde passou pelo Banco do Brasil, só intermediário, e o destino não aparece: os valores reais são maiores. " : ""}${m === "hab" ? "Lugares com poucos habitantes tendem a ter valor alto por habitante. " : "Lugares com mais gente tendem a receber mais. "}${cidade ? "Cidades criadas há pouco tempo podem não ter contorno no mapa, mas estão na lista. Contornos: IBGE." : ""}`;
+}
+function rEstados() {
+  poeMapa("estados"); rMapa().catch(erroMapa); $("#u-aviso").innerHTML = avisoBanco("o total dos estados"); $("#u-aviso").hidden = !cobreBanco();
+  const L = valUF();
+  tabela("u", [["nome", "Estado"], ["v", "Recebeu", 1], ["hab", cel() ? "Por hab." : "Por habitante", 1]], L, (x) => `<tr><td><button class="link-dep" data-uf="${x.uf}">${x.nome}</button></td><td class="num"><b>${curto(x.v)}</b></td><td class="num">${brl(x.hab)}</td></tr>`);
+}
+const poeMapa = (p) => $(`[data-lugar-mapa="${p}"]`).append($("#bloco-mapa"));
+const erroMapa = (e) => { console.error(e); $("#mp-dica").textContent = "O mapa não carregou. Atualize a página para tentar de novo."; };
 function rAreas() {
   const fs = [...new Set(E.r.anos.flatMap((a) => Object.keys(E.r.por_ano[a].func)))], val = (f, i) => RA((o) => (o.func[f] || [0, 0])[i]);
   const L = fs.map((f) => ({ n: area(f), f, v: val(f, 0), v2: val(f, 1) })).filter((x) => x.v).sort((a, b) => b.v - a.v);
@@ -170,8 +202,26 @@ const nomeA = (id) => { const a = E.autId.get(id); return a ? lkA(id, a.nome, a.
 const destino = (s) => ({ "MÚLTIPLO": "mais de um lugar", "Múltiplo": "mais de um lugar", "Sem informação": "destino não informado" }[s] || s);
 const nEmenda = (c) => (/^\d{12}$/.test(c) ? `emenda ${c}` : `emenda de ${c.slice(0, 4)}, sem código`);
 
+// ---------------------------------------------------------------- sócios (Receita Federal)
+const soc = (u) => (E.cache["soc" + u] ??= fetch(`socios/${u}.json`).then((x) => (x.ok ? x.json() : null)).catch(() => { delete E.cache["soc" + u]; return null; }));
+const dataBR = (s) => (s ? s.split("-").reverse().join("/") : "—");
+const mesBR = (m) => (m ? m.split("-").reverse().join("/") : "");
+function pSocios(d, S, M, rz, autIds) {
+  if (!S) return `<p class="dica">${M ? `O quadro de sócios deste CNPJ ainda não foi lido. A leitura é mensal (última: ${mesBR(M.mes)}).` : "O quadro de sócios não carregou. Tente de novo."}</p>`;
+  const nome = (x) => (x[0] === "pj" ? `${lkSe(x[4], x[1])} <span class="etq">empresa ou entidade</span>` : x[5] ? `${lkA(x[5], x[1])} <span class="etq inc">político</span>` : esc(x[1] || "Sócio com até 20 anos (nome não mostrado)"));
+  const pol = [...new Set(S.s.filter((x) => x[5]).map((x) => x[5]))];
+  return `${pol.map((i) => `<p class="aviso-bancos">${nomeA(i)} aparece no quadro atual deste CNPJ, segundo a Receita Federal. ${autIds.has(i) ? "Também há emenda deste político paga a este CNPJ (veja em Quem mandou)." : "Não há emenda deste político paga a este CNPJ entre os maiores autores."} Isso, sozinho, não prova irregularidade: veja o cargo e a data de entrada.</p>`).join("")}
+    ${S.s.length ? tab(["Nome", "Cargo", "Desde"], S.s.map((x) => [`<b>${nome(x)}</b>${x[6] ? `<span class="sub seg">representante: ${esc(x[6])}</span>` : ""}`, `<span class="cargo">${esc(x[2])}</span>`, dataBR(x[3])]), 20) : `<p>A Receita não informa sócios para este CNPJ. É o normal em ${["cidade", "estado", "federal", "consorcio"].includes(d.g) ? "órgãos públicos" : "empresário individual e MEI, em que o dono é a própria empresa"}.</p>`}
+    ${S.v ? `<h2 class="d-sec">Outros CNPJs que receberam emendas e têm sócio ou dirigente em comum (${nf(S.nv)})</h2>${corte(S.v.length, S.nv, "CNPJs")}${tab(["CNPJ", "Quem está nos dois"], S.v.map(([r, n, ks]) => [lkR(r, n), `<span class="cargo">${esc(ks.slice(0, 3).map((k) => S.s[k][1]).join(", "))}${ks.length > 3 ? ` e mais ${ks.length - 3}` : ""}</span>`]), 15)}` : S.s.length ? '<p class="dica">Nenhum outro CNPJ que recebeu emenda tem sócio ou dirigente em comum com este.</p>' : ""}
+    ${S.p ? `<h2 class="d-sec">Este CNPJ é sócio de outros que receberam emendas (${nf(S.np)})</h2>${corte(S.p.length, S.np, "CNPJs")}${tab(["CNPJ"], S.p.map(([r, n]) => [lkR(r, n)]))}` : ""}
+    <p class="dica">Quadro atual na Receita Federal (${mesBR(M?.mes)}), que pode ser diferente do que havia quando a emenda foi paga. Consideramos a mesma pessoa só quando o nome e a parte do CPF que a Receita mostra são iguais. Ter sócio em comum não é irregular.</p>`;
+}
+const lkSe = (rz, nome) => (E.nomes?.has(rz) ? lkR(rz, nome) : esc(nome));
+async function nomes() { E.nomes ??= new Set((await pega("nomes.json")).map((x) => x[0])); return E.nomes; }
+
 async function fPolitico(id) {
-  const [d] = await Promise.all([pega(`a/${id}.json`), autores(), cidades()]), a = E.autId.get(id), emp = V(a.emp), pago = V(a.pago), em = porAno(d.em), pol = "ds".includes(id[0]);
+  const [d, , , SP] = await Promise.all([pega(`a/${id}.json`), autores(), cidades(), id[0] === "d" ? soc("politicos") : null]), noQuadro = SP?.[id] || []; const recIds = new Set(d.rec.map((x) => x[0]));
+  const a = E.autId.get(id), emp = V(a.emp), pago = V(a.pago), em = porAno(d.em), pol = "ds".includes(id[0]);
   const cid = d.cid.map((c) => [c, V(c[3])]).filter((x) => x[1]).sort((x, y) => y[1] - x[1]), rec = d.rec.map((r) => [r, V(r[4])]).filter((x) => x[1]).sort((x, y) => y[1] - x[1]);
   const areas = {}; em.forEach((x) => { const o = (areas[x[2]] ??= [0, 0]); o[0] += vv(x[0], x[5]); o[1] += vv(x[0], x[7]); });
   const casa = pol ? L_casa(a) : "", tc = soma(cid.map((x) => x[1]));
@@ -181,13 +231,14 @@ async function fPolitico(id) {
       ["rec", "Quem recebeu", corte(d.rec.length, d.nrec, "CNPJs") + tab(["Quem recebeu", "Recebeu"], rec.map(([r, v]) => [`${lkR(r[0], r[1])}<span class="sub seg">${GRUPO[r[2]]}${r[3] ? " · " + esc(E.cidId.get(r[3])?.nome) : ""}</span>`, `<b>${curto(v)}</b>`]))],
       ["em", `Emendas (${nf(em.length)})`, itens(em.map((x) => `<div><span><b>${esc(area(x[2]))}</b> · ${esc(destino(x[4]))}</span><span class="v">${curto(vv(x[0], x[5]))}</span></div><p>${esc(x[3])}</p><small>${nEmenda(x[0])} · ${TIPO[x[1]]} · pago ${curto(vv(x[0], x[7]))}${x[8] > 1 ? ` · cancelado ${curto(vv(x[0], x[8]))}` : ""}</small>${x[9].length ? `<details><summary>Quem recebeu (${nf(x[10])})</summary><ul>${x[9].map(([rz, n, v]) => `<li>${lkR(rz, n)}: ${curto(vv(x[0], v))}</li>`).join("")}${x[10] > x[9].length ? `<li>e mais ${nf(x[10] - x[9].length)}</li>` : ""}</ul></details>` : ""}`))],
       d.npix && ["pix", "Emendas Pix: objeto", corte(d.pix.length, d.npix, "planos") + itens(porAno(d.pix).map((x) => `<div><span>${lkC(x[2], x[1])}</span><span class="v">${curto(vv(x[0], x[4]))}</span></div><p>${esc(x[3])}</p><small>${nEmenda(x[0])}</small> ${etqSit(x[5])}`))],
+      noQuadro.length && ["qs", `Sócio ou dirigente (${nf(noQuadro.length)})`, `<p class="dica">CNPJs que receberam emendas, de qualquer político, e têm este nome no quadro atual da Receita Federal. Isso, sozinho, não prova irregularidade: veja o cargo e a data.</p>${tab(["CNPJ", "Cargo", "Desde"], noQuadro.map(([r, n, c, q]) => [`${lkR(r, n)}${recIds.has(r) ? '<span class="sub seg">também recebeu emenda deste político</span>' : ""}`, `<span class="cargo">${esc(c)}</span>`, dataBR(q)]))}`],
       d.nconv && ["conv", "Convênios", corte(d.conv.length, d.nconv, "convênios") + itens(porAno(d.conv).map((x) => `<div><span>${lkC(x[2], x[1])}</span><span class="v">${curto(vv(x[0], x[4]))}</span></div><p>${esc(x[3])}</p><small>${nEmenda(x[0])} · convênio ${esc(x[5])}</small>`))]]),
     () => { kpis("#d-kpis", [["Reservado", curto(emp), `${nf(em.length)} emendas`], ["Pago", curto(pago), `${pct((100 * pago) / emp)} do reservado`], ["Cidades que receberam", nf(cid.length), "prefeituras e órgãos municipais"], V(a.pix) && ["Em emendas Pix", curto(V(a.pix)), `${pct((100 * V(a.pix)) / emp)} do reservado`]]); barrasAno("g-f", [["Reservado", a.emp, "#8FB0D3"], ["Pago", a.pago, "#2463A6"]]); }];
 }
 const L_casa = (a) => `<a class="btn-sec" href="${R0}${a.casa === "dep" ? "quanto-custa-deputados/#dep-" : "quanto-custa-senadores/#sen-"}${a.id.slice(1)}">Quanto custa este político →</a>`;
 
 async function fCnpj(rz) {
-  const [S] = await Promise.all([pega(`r/${rz.slice(-3)}.json`), autores(), cidades()]), d = S[rz]; if (!d) throw new Error("CNPJ não encontrado");
+  const [S, , , SQ, SM] = await Promise.all([pega(`r/${rz.slice(-3)}.json`), autores(), cidades(), soc(rz.slice(-3)), soc("meta"), nomes()]), d = S[rz], sq = SQ?.[rz]; if (!d) throw new Error("CNPJ não encontrado");
   const v = V(d.anos), l = d.lig || {}, aut = d.aut.map((a) => [a, V(a[5])]).filter((x) => x[1]).sort((x, y) => y[1] - x[1]), em = porAno(d.em), pix = porAno(d.pix), meses = Object.keys(d.mes), dev = l.divida;
   const casas = {}, parts = {}; aut.forEach(([a, x]) => { casas[a[2]] = (casas[a[2]] || 0) + x; if (a[3]) parts[a[3]] = (parts[a[3]] || 0) + x; });
   const outras = [["deputados", "Cota de deputados federais", "quanto-custa-deputados/"], ["senadores", "Cota de senadores", "quanto-custa-senadores/"], ["estaduais", "Deputados estaduais", "quanto-custa-deputados-estaduais/"], ["municipios", "Prefeituras do Ceará", "quanto-custa-municipios/"]].filter(([k]) => l[k]);
@@ -197,6 +248,7 @@ async function fCnpj(rz) {
   return [cabeca(GRUPO[d.g], d.nome, `CNPJ ${cnpjF(d.cnpjs[0][0])} · ${esc(d.nat)} · ${d.cid ? lkC(d.ib, d.cid) + "-" : ""}${esc(d.uf)}`) + `<div class="ficha-links">${selAno()}${dev ? `<span class="etq div">deve ${curto(dev)} à União</span>` : ""}${l.incentivo ? `<span class="etq inc">incentivos fiscais: ${curto(l.incentivo)}</span>` : ""}</div>
     <div class="kpis" id="d-kpis"></div><div class="grade"><div class="span-6"><h2 class="d-sec">Recebido, pelo ano da emenda</h2><div class="canvas-box baixo"><canvas id="g-f"></canvas></div></div><div class="span-6"><h2 class="d-sec">Mês em que o dinheiro entrou</h2><div class="canvas-box baixo"><canvas id="g-m"></canvas></div></div></div>` +
     abas([["aut", "Quem mandou", `${corte(d.aut.length, d.naut, "autores")}${tab(["Autor da emenda", "Mandou", "Parte"], aut.map(([a, x]) => [`${lkA(a[0], a[1])}<span class="sub seg">${esc(sig(a[3], a[4]))}${a[3] ? " · " : ""}${CASA[a[2]]}</span>`, `<b>${curto(x)}</b>`, pct((100 * x) / v)]))}${Object.keys(parts).length > 1 ? `<h2 class="d-sec">Por partido de quem mandou</h2>${barras(Object.entries(parts).map(([n, x]) => ({ n, v: x })).sort((x, y) => y.v - x.v).slice(0, 10), v)}` : ""}`],
+      SM && ["soc", `Sócios e vinculações${sq?.s.length ? ` (${nf(sq.s.length)})` : ""}`, pSocios(d, sq, SM, rz, new Set(d.aut.map((x) => x[0])))],
       ["em", "Cada emenda", corte(d.em.length, d.nem, "emendas") + tab(["Emenda", "Recebeu"], em.map((x) => [`${nEmenda(x[0])}<span class="sub seg">${esc(area(x[2]))} · ${x[1] ? nomeA(x[1]) : "autor não informado"}</span>`, `<b>${curto(vv(x[0], x[3]))}</b>`]))],
       ["areas", "Áreas", `<p class="dica">Todos os anos, valores da época.</p>${barras(Object.entries(d.func).map(([n, x]) => ({ n: area(n), v: x })), soma(Object.values(d.func)))}`],
       d.npix && ["pix", "Emendas Pix: objeto", corte(d.pix.length, d.npix, "planos") + itens(pix.map((x) => `<div><span>${x[1] ? nomeA(x[1]) : "Autor não informado"}</span><span class="v">${curto(vv(x[0], x[3]))}</span></div><p>${esc(x[2])}</p><small>${nEmenda(x[0])}</small> ${etqSit(x[4])}`))],
@@ -270,6 +322,10 @@ const ordenar = (th) => { const { tab: k, ord: c } = th.dataset, [a, d] = E.ord[
 document.addEventListener("click", (e) => {
   const t = e.target, ir = t.closest("[data-ir], .menu nav button"); if (ir) { const p = ir.dataset.ir || ir.dataset.pag; if (!$("#ficha").hidden) fechar(); if (location.hash === "#" + p) irPara(p); else location.hash = p; return; }
   const h = t.closest("[data-h]"); if (h) { location.hash = h.dataset.h; return; }
+  const mm = t.closest("[data-mapa]"); if (mm) { MP.modo = mm.dataset.mapa; MP.uf = ""; rMapa().catch(erroMapa); return; }
+  const md = t.closest("[data-med]"); if (md) { MP.med = md.dataset.med; rMapa().catch(erroMapa); return; }
+  const es = t.closest("[data-est]"); if (es) { MP.modo = "cid"; MP.uf = es.dataset.est; rMapa().catch(erroMapa); return; }
+  const ci = t.closest("[data-cid]"); if (ci) { location.hash = `cidade-${ci.dataset.cid}`; return; }
   const u = t.closest("[data-uf]"); if (u) { $("#c-uf").value = ""; opcoes($("#c-uf"), UFS, (x) => UF_NOME[x]); $("#c-uf").value = u.dataset.uf; location.hash = "cidades"; return; }
   const th = t.closest("th[data-ord]"); if (th) { ordenar(th); return; }
   const ab = t.closest("[data-aba]"); if (ab) { E.aba = ab.dataset.aba; $$("[data-aba]").forEach((b) => b.setAttribute("aria-selected", b === ab)); $$("[data-painel]").forEach((p) => (p.hidden = p.dataset.painel !== E.aba)); return; }
@@ -277,7 +333,7 @@ document.addEventListener("click", (e) => {
   const m = t.closest(".mais[id$='-mais']"); if (m) { E.lim[m.id[0]] += 100; render(); }
 });
 document.addEventListener("change", (e) => { if (e.target.id === "d-ano") mudaAno(e.target.value); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#ficha").hidden) fechar(); const th = e.target.closest?.("th[data-ord]"); if (th && e.key === "Enter") ordenar(th); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#ficha").hidden) fechar(); const th = e.target.closest?.("th[data-ord]"); if (th && e.key === "Enter") ordenar(th); const es = e.target.closest?.("path[data-est]"); if (es && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); MP.modo = "cid"; MP.uf = es.dataset.est; rMapa().catch(erroMapa); } });
 $("#f-ano").onchange = (e) => mudaAno(e.target.value); $("#f-ipca").onchange = () => mudaAno(E.ano);
 const adia = (k) => () => { E.lim[k] = 50; clearTimeout(tq); tq = setTimeout(render, 200); };
 [["p", ["p-q", "p-casa", "p-uf", "p-part"]], ["r", ["r-q", "r-g", "r-uf", "r-div"]], ["c", ["c-q", "c-uf", "c-pop"]]].forEach(([k, ids]) => ids.forEach((i) => $("#" + i).addEventListener("input", adia(k))));

@@ -1,0 +1,55 @@
+name: Sócios (Receita Federal)
+
+on:
+  schedule:
+    - cron: "37 18 * * 3"   # toda quarta, 15:37 (Brasília); só refaz quando a Receita publica mês novo
+  workflow_dispatch:
+    inputs:
+      forcar:
+        description: "Digite sim para refazer mesmo sem mês novo"
+        required: false
+        default: "nao"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atualizar-emendas
+  cancel-in-progress: false
+
+jobs:
+  rodar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      FORCAR: ${{ github.event.inputs.forcar }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - name: Baixar a lista de deputados (para conferir quem é sócio)
+        run: |
+          git clone -q --depth 1 --filter=blob:none --no-checkout https://github.com/projetoquantocusta1-alt/quanto-custa-deputados "$RUNNER_TEMP/dep"
+          cd "$RUNNER_TEMP/dep" && git sparse-checkout set --no-cone '/dados_brutos/deputados_chaves.json' '/dados_brutos/deputados_detalhes.json' && git checkout -q
+      - name: Ler os sócios na Receita
+        run: |
+          D="$RUNNER_TEMP/dep/dados_brutos"; X=""
+          if [ "$FORCAR" = "sim" ]; then X="--forcar"; fi
+          python socios.py --chaves "$D/deputados_chaves.json" --detalhes "$D/deputados_detalhes.json" $X
+      - name: Publicar
+        run: |
+          git config user.name  "robo-quanto-custa"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/socios
+          if ! git diff --cached --quiet; then
+            git commit -q -m "sócios: base da Receita de $(python -c 'import json;print(json.load(open("docs/socios/meta.json"))["mes"])')"
+            for i in 1 2 3 4 5; do
+              git pull -q --rebase -X theirs origin main || true
+              if git push -q; then break; fi
+              sleep $((i*20)); [ $i = 5 ] && exit 1
+            done
+          fi

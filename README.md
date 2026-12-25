@@ -10,3 +10,7 @@ com a União e incentivos fiscais. Site: https://quantocustaum.com/quanto-custa-
 
 Dados: `resumo.json` (totais por ano), `autores.json` e `a/<id>.json` (político), `recebedores.json`, `nomes.json` e `r/<3 últimos
 números da raiz>.json` (CNPJ), `cidades.json` e `c/<ibge>.json` (cidade). Listas por ano seguem a ordem de `resumo.anos`.
+
+**Sócios:** `socios.yml` (quartas, só quando a Receita publica mês novo) roda `socios.py` e grava `docs/socios`: `<3 últimos números da raiz>.json`
+(`s` sócios, `v` CNPJs com sócio em comum, `p` CNPJs de que é sócio) e `politicos.json`. Regras no topo de `coletor/socios.py`.
+**Mapa:** contornos em `docs/mapa`, feitos uma vez por `ferramentas/mapas.py`.

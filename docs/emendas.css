@@ -24,3 +24,13 @@
 main .aviso-bancos, .ficha-caixa .aviso-bancos { margin-bottom: 14px; }
 @media (max-width: 760px) { .em-filtros { padding: 8px 12px; position: static; } .ficha-caixa { padding: 14px; } .ranking td, .ranking th { font-size: 13px; } .esc-cel { display: none; } }
 .ficha-links .etq { margin: 0; }
+.mp-bot { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 4px 0 12px; } .mp-bot > span { display: inline-flex; border: 1px solid var(--line-2); border-radius: 999px; overflow: hidden; }
+.mp-bot button { border: 0; background: #fff; padding: 8px 16px; min-height: 40px; font: 600 13.5px "IBM Plex Sans", sans-serif; color: var(--ink); cursor: pointer; } .mp-bot button[aria-pressed="true"] { background: var(--marinho); color: #fff; }
+.mp-grade { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px 32px; align-items: start; } #mp-svg.mapa-br { max-width: 620px; }
+#mp-svg svg.cid { max-height: 640px; } #mp-svg svg.cid path { stroke-width: .6; stroke: rgba(255,255,255,.75); vector-effect: non-scaling-stroke; transition: none; } #mp-svg svg.cid path.div { fill: none !important; stroke: #fff; stroke-width: 1.4; pointer-events: none; }
+.mp-dica { text-align: center; font-weight: 600; font-size: 14px; min-height: 2.8em; margin: 8px 0 4px; } .mp-leg { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; font-size: 12px; color: var(--muted); margin: 0; }
+.mp-leg i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 5px; vertical-align: -2px; }
+#mp-painel h3 { margin: 2px 0 8px; font-size: 24px; } #mp-painel h4 { margin: 14px 0 6px; font-size: 14px; } #mp-painel .uf-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.cargo { display: inline-block; white-space: normal; text-align: right; max-width: 320px; font-size: 13px; }
+@media (max-width: 860px) { .mp-grade { grid-template-columns: minmax(0, 1fr); } }
+#mp-svg .uf-rot.fora { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
